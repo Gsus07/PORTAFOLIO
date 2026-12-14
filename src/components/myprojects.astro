@@ -32,7 +32,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between reveal">
       <div class="max-w-2xl">
         <p class="font-mono-tech text-xs uppercase tracking-[0.16em]" style="color: var(--accent);">
-          01 / Proyectos
+          02 / Proyectos
         </p>
         <h2
           class="font-display mt-3 text-3xl font-bold tracking-[-0.03em] sm:text-4xl lg:text-[2.65rem] leading-[1.08]"
@@ -139,7 +139,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
                           data-gallery-slide={idx}
                           class={`absolute inset-0 h-full w-full ${
                             img.fit === 'contain' ? 'object-contain object-center' : 'object-cover object-top'
-                          } transition-all duration-300 cursor-zoom-in group-hover/media:scale-[1.015] ${
+                          } ${img.bg === 'light' ? 'bg-white' : ''} transition-all duration-300 cursor-zoom-in group-hover/media:scale-[1.015] ${
                             idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                           }`}
                         />
@@ -376,7 +376,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
                           data-gallery-slide={idx}
                           class={`absolute inset-0 h-full w-full ${
                             img.fit === 'contain' ? 'object-contain object-center' : 'object-cover object-top'
-                          } transition-all duration-300 cursor-zoom-in group-hover/media:scale-[1.02] ${
+                          } ${img.bg === 'light' ? 'bg-white' : ''} transition-all duration-300 cursor-zoom-in group-hover/media:scale-[1.02] ${
                             idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                           }`}
                         />

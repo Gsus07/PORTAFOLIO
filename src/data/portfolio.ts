@@ -40,6 +40,7 @@ export interface ProjectImage {
   alt: string;
   caption: string;
   fit?: 'cover' | 'contain';
+  bg?: 'dark' | 'light';
 }
 
 export interface ProjectItem {
@@ -280,6 +281,25 @@ export const PROJECTS: ProjectItem[] = [
     ],
     architecture: 'Next.js 16 · Firebase Firestore · ZXing · JWT / bcrypt',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/regqrapp/modal-qr.png',
+        alt: 'REGQRAPP — Modal de ticket QR asignado listo para descargar o imprimir (datos de demostración)',
+        caption: 'Generación y reimpresión de ticket QR vinculado al registro (datos demo)',
+      },
+      {
+        src: '/projectsimg/regqrapp/ticket-registro.png',
+        alt: 'REGQRAPP — Vista completa del ticket de registro con QR y código de barras (datos de demostración)',
+        caption: 'Ticket digital con código QR, código de barras y control de entrada/salida',
+        fit: 'contain',
+      },
+      {
+        src: '/projectsimg/regqrapp/login.jpg',
+        alt: 'REGQRAPP — Acceso seguro al panel de administración de bicicletas',
+        caption: 'Acceso autenticado por roles al panel de administración y portería',
+      },
+    ],
     tags: [
       { label: 'Next.js', icon: 'nextjs' },
       { label: 'TypeScript', icon: 'typescript' },
@@ -304,6 +324,34 @@ export const PROJECTS: ProjectItem[] = [
     ],
     architecture: 'Next.js 16 · Python · Playwright · SheetJS & jsPDF',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/validador-cuvapp/resumen-validacion.jpg',
+        alt: 'Validador CUVAPP — Resumen de validación masiva contra 162.730 registros INVIMA',
+        caption: 'Resumen de cruce masivo (162.730 registros INVIMA) con métricas de coincidencia',
+      },
+      {
+        src: '/projectsimg/validador-cuvapp/resultados-analisis.jpg',
+        alt: 'Validador CUVAPP — Resultados detallados, pestaña de inconsistentes/críticos y exportación',
+        caption: 'Análisis detallado, alertas de estados críticos/inconsistentes y exportación',
+      },
+      {
+        src: '/projectsimg/validador-cuvapp/inicio-carga.jpg',
+        alt: 'Validador CUVAPP — Pantalla inicial con carga de base maestra INVIMA local o manual',
+        caption: 'Carga de base maestra INVIMA (local compilada o archivo externo) y listado a validar',
+      },
+      {
+        src: '/projectsimg/validador-cuvapp/base-cargada.jpg',
+        alt: 'Validador CUVAPP — Base INVIMA cargada y opción de validación dual CUM + Registro Sanitario',
+        caption: 'Base INVIMA cargada con opción de validación adicional por Registro Sanitario',
+      },
+      {
+        src: '/projectsimg/validador-cuvapp/archivos-listos.jpg',
+        alt: 'Validador CUVAPP — Base de referencia y archivo Excel de ejemplo listos para validar',
+        caption: 'Confirmación previa al cruce masivo entre base INVIMA y archivo de entrada',
+      },
+    ],
     tags: [
       { label: 'Next.js', icon: 'nextjs' },
       { label: 'TypeScript', icon: 'typescript' },
@@ -384,6 +432,40 @@ export const PROJECTS: ProjectItem[] = [
     highlights: [],
     architecture: 'React · Node.js · Supabase · SQL Server',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/gneis/panel-principal.jpg',
+        alt: 'GNEIS — Panel principal con navegación de habitaciones, hospedaje, clientes, productos, reportes y facturación',
+        caption: 'Panel principal autenticado con módulos de gestión hotelera',
+      },
+      {
+        src: '/projectsimg/gneis/inicio.jpg',
+        alt: 'GNEIS — Portada de acceso para empleados del Hotel Neruda',
+        caption: 'Portada de acceso y presentación del sistema web hotelero',
+      },
+      {
+        src: '/projectsimg/gneis/habitaciones.png',
+        alt: 'GNEIS — Formulario de registro y tarifas de habitaciones',
+        caption: 'Módulo de registro de habitaciones, categorías y tarifas',
+        fit: 'contain',
+        bg: 'light',
+      },
+      {
+        src: '/projectsimg/gneis/clientes.png',
+        alt: 'GNEIS — Formulario de registro y gestión de clientes',
+        caption: 'Registro de huéspedes y datos de contacto del hotel',
+        fit: 'contain',
+        bg: 'light',
+      },
+      {
+        src: '/projectsimg/gneis/usuarios.png',
+        alt: 'GNEIS — Módulo de registro de usuarios y roles del personal',
+        caption: 'Creación de usuarios con asignación de tipo y permisos',
+        fit: 'contain',
+        bg: 'light',
+      },
+    ],
     tags: [
       { label: 'React', icon: 'react' },
       { label: 'Node.js', icon: 'nodejs' },

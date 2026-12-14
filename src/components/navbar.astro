@@ -3,9 +3,9 @@ import { PROFILE } from '../data/portfolio';
 
 const navLinks = [
   { href: '#about', id: 'about', label: 'Inicio' },
+  { href: '#experience', id: 'experience', label: 'Experiencia' },
   { href: '#projects', id: 'projects', label: 'Proyectos' },
   { href: '#skills', id: 'skills', label: 'Stack' },
-  { href: '#experience', id: 'experience', label: 'Experiencia' },
   { href: '#contact', id: 'contact', label: 'Contacto' },
 ];
 ---
@@ -218,7 +218,7 @@ const navLinks = [
     });
 
     // ── Scrollspy ──
-    const sectionIds = ['about', 'projects', 'skills', 'experience', 'contact'];
+    const sectionIds = ['about', 'experience', 'projects', 'skills', 'contact'];
     const allNavLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]');
 
     const setActive = (id: string) => {
