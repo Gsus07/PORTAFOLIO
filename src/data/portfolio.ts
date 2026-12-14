@@ -35,6 +35,13 @@ export interface ProjectTag {
   icon?: TechIconKey;
 }
 
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  caption: string;
+  fit?: 'cover' | 'contain';
+}
+
 export interface ProjectItem {
   index: string;
   name: string;
@@ -49,7 +56,8 @@ export interface ProjectItem {
   tags: ProjectTag[];
   codeUrl?: string;
   webUrl?: string;
-  image?: string;
+  images?: ProjectImage[];
+  imageAspect?: '16/9' | '2/1';
 }
 
 export interface SkillItem {
@@ -116,6 +124,20 @@ export const PROJECTS: ProjectItem[] = [
     ],
     architecture: 'Next.js 16 · Web Audio API · WebGL · ONNX Runtime · Zustand',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/jebydj/dj-decks.jpg',
+        alt: 'JebyDJ — Consola DJ de doble deck con mezclador, rueda Camelot, rack de efectos y sampler',
+        caption: 'Modo DJ: doble deck A/B, mixer central, rueda Camelot, efectos y sampler',
+      },
+      {
+        src: '/projectsimg/jebydj/daw-arrangement.jpg',
+        alt: 'JebyDJ — Entorno DAW multipista con pistas Audio y MIDI y barra de transporte',
+        caption: 'Modo DAW: vista Arrangement multipista Audio/MIDI, transporte y herramientas de producción',
+        fit: 'contain',
+      },
+    ],
     tags: [
       { label: 'Next.js', icon: 'nextjs' },
       { label: 'TypeScript', icon: 'typescript' },
@@ -141,6 +163,19 @@ export const PROJECTS: ProjectItem[] = [
     ],
     architecture: 'Next.js 15 · Supabase RLS · OCR / Visión IA · ExcelJS & jsPDF',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/invk/pedidos-nacionales.png',
+        alt: 'INVK Logística — Workspace principal de carga multimodal de pedidos nacionales',
+        caption: 'Carga multimodal de órdenes de compra (PDF, fotos, Excel) y flujo operativo',
+      },
+      {
+        src: '/projectsimg/invk/configuracion-marca.png',
+        alt: 'INVK Logística — Configuración de marca blanca, logo corporativo y tablero de lote activo',
+        caption: 'Configuración multi-marca (logo, paleta y sellos) sobre tablero de lote activo',
+      },
+    ],
     tags: [
       { label: 'Next.js', icon: 'nextjs' },
       { label: 'TypeScript', icon: 'typescript' },
@@ -166,6 +201,24 @@ export const PROJECTS: ProjectItem[] = [
     ],
     architecture: 'Tauri v2 · Rust · Vite · Supabase · Gemini & Groq API',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/automatizacion-eps/dashboard.jpg',
+        alt: 'Automatización EPS — Panel principal nativo en Tauri con 21 scripts de EPS y utilidades',
+        caption: 'Panel principal en Tauri con 21 módulos de EPS, utilidades y favoritos',
+      },
+      {
+        src: '/projectsimg/automatizacion-eps/consola-validacion.jpg',
+        alt: 'Automatización EPS — Consola en tiempo real con detección de inconsistencias contra Excel',
+        caption: 'Consola de ejecución en vivo con validación de soportes contra Excel',
+      },
+      {
+        src: '/projectsimg/automatizacion-eps/configuracion.jpg',
+        alt: 'Automatización EPS — Panel de personalización visual, estilos y calibración de interfaz',
+        caption: 'Personalización avanzada de estilos, acentos, consola y fondos temáticos',
+      },
+    ],
     tags: [
       { label: 'Tauri', icon: 'tauri' },
       { label: 'Rust', icon: 'rust' },
@@ -191,6 +244,19 @@ export const PROJECTS: ProjectItem[] = [
     ],
     architecture: 'Next.js 15 · React 19 · TypeScript · Supabase · Tailwind CSS',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/eps-guardian/dashboard.jpg',
+        alt: 'EPS Guardian — Dashboard de telemetría HWID, lista blanca VIP y consola SemVer',
+        caption: 'Telemetría de flota, lista blanca VIP y consola de políticas SemVer',
+      },
+      {
+        src: '/projectsimg/eps-guardian/broadcast-studio.jpg',
+        alt: 'EPS Guardian — Broadcast Studio para notificaciones y avisos en tiempo real',
+        caption: 'Broadcast Studio con vista previa en vivo para terminales .exe',
+      },
+    ],
     tags: [
       { label: 'Next.js', icon: 'nextjs' },
       { label: 'TypeScript', icon: 'typescript' },
@@ -258,6 +324,24 @@ export const PROJECTS: ProjectItem[] = [
     highlights: [],
     architecture: 'Astro · React · React Native · Supabase · Chart.js',
     status: 'Completado',
+    imageAspect: '2/1',
+    images: [
+      {
+        src: '/projectsimg/kenwa/hero.jpg',
+        alt: 'KENWA — Landing page Salud y Armonía en el Trabajo con vista previa móvil',
+        caption: 'Portada web y vista previa de la aplicación móvil de pausas activas',
+      },
+      {
+        src: '/projectsimg/kenwa/sobre-kenwa.png',
+        alt: 'KENWA — Sección Sobre Kenwa, propósito y pilares de bienestar laboral',
+        caption: 'Presentación institucional y enfoque de salud y armonía laboral',
+      },
+      {
+        src: '/projectsimg/kenwa/funcionalidades.png',
+        alt: 'KENWA — Funcionalidades de la app móvil: estado anímico, estresómetro y recordatorios',
+        caption: 'Estado anímico, estresómetro inteligente, pausas activas y reportes',
+      },
+    ],
     tags: [
       { label: 'Astro', icon: 'astro' },
       { label: 'React', icon: 'react' },

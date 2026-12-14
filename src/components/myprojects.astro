@@ -22,6 +22,8 @@ const countFor = (key: 'all' | ProjectCategory) =>
   key === 'all'
     ? PROJECTS.length
     : PROJECTS.filter((p) => p.categories.includes(key)).length;
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
 ---
 
 <section id="projects" class="py-20 sm:py-28 hairline-t">
@@ -83,90 +85,411 @@ const countFor = (key: 'all' | ProjectCategory) =>
       </div>
 
       <div class="grid gap-6 lg:grid-cols-2">
-        {featuredProjects.map((project, i) => (
-          <article
-            data-project-card
-            data-group="featured"
-            data-categories={project.categories.join(',')}
-            class="surface-card surface-card-interactive reveal rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
-            style={`transition-delay: ${(i % 2) * 0.06}s`}
-          >
-            <div>
-              <!-- Top Metadata Row -->
-              <div class="flex items-center justify-between gap-3 pb-4 hairline-b">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="font-mono-tech text-xs font-medium" style="color: var(--accent);">
-                    {project.index}
-                  </span>
-                  <span class="text-xs opacity-30" aria-hidden="true">/</span>
-                  <span class="font-mono-tech text-[11px] uppercase tracking-[0.11em] truncate" style="color: var(--text-muted);">
-                    {project.domain}
+        {featuredProjects.map((project, i) => {
+          const images = project.images ?? [];
+          const hasImages = images.length > 0;
+          const aspectClass = project.imageAspect === '2/1' ? 'aspect-[2/1]' : 'aspect-[16/9]';
+          return (
+            <article
+              data-project-card
+              data-group="featured"
+              data-categories={project.categories.join(',')}
+              class="surface-card surface-card-interactive reveal rounded-2xl p-6 sm:p-7 flex flex-col justify-between"
+              style={`transition-delay: ${(i % 2) * 0.06}s`}
+            >
+              <div>
+                <!-- Top Metadata Row -->
+                <div class="flex items-center justify-between gap-3 pb-4 hairline-b">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="font-mono-tech text-xs font-medium" style="color: var(--accent);">
+                      {project.index}
+                    </span>
+                    <span class="text-xs opacity-30" aria-hidden="true">/</span>
+                    <span class="font-mono-tech text-[11px] uppercase tracking-[0.11em] truncate" style="color: var(--text-muted);">
+                      {project.domain}
+                    </span>
+                  </div>
+
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-medium shrink-0"
+                    style="background-color: var(--status-ok-soft); color: var(--status-ok);"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--status-ok);" aria-hidden="true"></span>
+                    {project.status}
                   </span>
                 </div>
 
-                <span
-                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-tech text-[10px] font-medium shrink-0"
-                  style="background-color: var(--status-ok-soft); color: var(--status-ok);"
-                >
-                  <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--status-ok);" aria-hidden="true"></span>
-                  {project.status}
-                </span>
+                <!-- Optional Editorial Screenshot Gallery -->
+                {hasImages && (
+                  <div
+                    class="project-gallery mt-5 overflow-hidden rounded-xl"
+                    style="border: 1px solid var(--border-hairline); background-color: var(--bg-subtle);"
+                    data-gallery
+                    data-project-name={project.name}
+                    data-images={JSON.stringify(images)}
+                    data-active-index="0"
+                  >
+                    <div class={`relative w-full ${aspectClass} overflow-hidden bg-[#0c0c0b] group/media`}>
+                      {images.map((img, idx) => (
+                        <img
+                          src={img.src}
+                          alt={img.alt}
+                          loading="lazy"
+                          decoding="async"
+                          data-gallery-slide={idx}
+                          class={`absolute inset-0 h-full w-full ${
+                            img.fit === 'contain' ? 'object-contain object-center' : 'object-cover object-top'
+                          } transition-all duration-300 cursor-zoom-in group-hover/media:scale-[1.015] ${
+                            idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                          }`}
+                        />
+                      ))}
+
+                      <!-- Subtle top-right expand badge -->
+                      <button
+                        type="button"
+                        data-gallery-open
+                        aria-label={`Ampliar capturas de ${project.name}`}
+                        class="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 rounded-md bg-black/70 px-2.5 py-1 font-mono-tech text-[10px] font-medium text-white backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/media:opacity-100 focus:opacity-100 transition-opacity cursor-pointer hover:bg-black/90"
+                      >
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        Ampliar
+                      </button>
+
+                      <!-- Prev / Next buttons when multiple screenshots -->
+                      {images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            data-gallery-prev
+                            aria-label="Captura anterior"
+                            class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/media:opacity-100 focus:opacity-100 transition-all cursor-pointer hover:bg-black/90"
+                          >
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            data-gallery-next
+                            aria-label="Siguiente captura"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/media:opacity-100 focus:opacity-100 transition-all cursor-pointer hover:bg-black/90"
+                          >
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <!-- Caption & slide selector footer -->
+                    <div
+                      class="flex items-center justify-between gap-3 px-3.5 py-2"
+                      style="border-top: 1px solid var(--border-hairline); background-color: var(--bg-subtle);"
+                    >
+                      <div class="flex items-center gap-2 min-w-0">
+                        {images.length > 1 && (
+                          <span
+                            data-gallery-counter
+                            class="font-mono-tech text-[10px] font-medium shrink-0"
+                            style="color: var(--accent);"
+                          >
+                            01 / {pad2(images.length)}
+                          </span>
+                        )}
+                        <p
+                          data-gallery-caption
+                          class="text-[11px] truncate"
+                          style="color: var(--text-secondary);"
+                        >
+                          {images[0].caption}
+                        </p>
+                      </div>
+
+                      {images.length > 1 && (
+                        <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Seleccionar captura">
+                          {images.map((_img, idx) => (
+                            <button
+                              type="button"
+                              data-gallery-dot={idx}
+                              aria-label={`Ver captura ${idx + 1} de ${images.length}`}
+                              class={`gallery-dot h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                                idx === 0 ? 'is-active' : ''
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <!-- Title & Subtitle -->
+                <div class="mt-5">
+                  <h4
+                    class="font-display text-2xl font-bold tracking-[-0.025em]"
+                    style="color: var(--text-primary);"
+                  >
+                    {project.name}
+                  </h4>
+                  <p class="mt-1 text-sm font-medium" style="color: var(--text-secondary);">
+                    {project.subtitle}
+                  </p>
+                </div>
+
+                <!-- Description -->
+                <p class="mt-3.5 text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  {project.description}
+                </p>
+
+                <!-- Concrete Technical Highlights -->
+                {project.highlights.length > 0 && (
+                  <ul
+                    class="mt-5 space-y-2 rounded-xl p-4"
+                    style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline);"
+                  >
+                    {project.highlights.map((item) => (
+                      <li class="flex items-start gap-2.5 text-xs leading-relaxed" style="color: var(--text-secondary);">
+                        <span class="font-mono-tech mt-px shrink-0" style="color: var(--accent);" aria-hidden="true">—</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
 
-              <!-- Title & Subtitle -->
-              <div class="mt-5">
+              <!-- Footer: Tech Stack + Links -->
+              <div class="mt-6 pt-5 hairline-t flex flex-col gap-4">
+                <div class="flex flex-wrap gap-1.5">
+                  {project.tags.map((tag) => (
+                    <span
+                      class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium"
+                      style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
+                    >
+                      {tag.icon && <TechIcon name={tag.icon} class="h-3.5 w-3.5" />}
+                      <span>{tag.label}</span>
+                    </span>
+                  ))}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <span class="font-mono-tech text-[11px] truncate" style="color: var(--text-muted);">
+                    {project.architecture}
+                  </span>
+
+                  <div class="flex items-center gap-2 shrink-0">
+                    {project.codeUrl ? (
+                      <a
+                        href={project.codeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="proj-action-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                      >
+                        Ver código
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+                        </svg>
+                      </a>
+                    ) : (
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono-tech text-[11px] select-none"
+                        style="border: 1px solid var(--border-hairline); color: var(--text-muted); background-color: var(--bg-canvas);"
+                      >
+                        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <rect x="5" y="11" width="14" height="10" rx="2" />
+                          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>
+                        Privado
+                      </span>
+                    )}
+
+                    {project.webUrl && (
+                      <a
+                        href={project.webUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="proj-action-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+                      >
+                        Web
+                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
+                        </svg>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Tier 2: Archive & Earlier Projects (07 - 12) -->
+    <div id="archive-group" class="mt-14">
+      <div class="mb-5 flex items-center justify-between">
+        <h3 class="font-mono-tech text-[11px] uppercase tracking-[0.16em]" style="color: var(--text-muted);">
+          Archivo · Web, Móvil &amp; Comunidad
+        </h3>
+        <span class="hidden sm:block h-px flex-1 ml-4" style="background-color: var(--border-hairline);"></span>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {archiveProjects.map((project, i) => {
+          const images = project.images ?? [];
+          const hasImages = images.length > 0;
+          const aspectClass = project.imageAspect === '2/1' ? 'aspect-[2/1]' : 'aspect-[16/9]';
+          return (
+            <article
+              data-project-card
+              data-group="archive"
+              data-categories={project.categories.join(',')}
+              class="surface-card surface-card-interactive reveal rounded-xl p-5 flex flex-col justify-between"
+              style={`transition-delay: ${(i % 3) * 0.05}s`}
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono-tech text-[11px]" style="color: var(--accent);">
+                    {project.index} · <span style="color: var(--text-muted);">{project.domain}</span>
+                  </span>
+                </div>
+
+                {hasImages && (
+                  <div
+                    class="project-gallery mt-3.5 overflow-hidden rounded-lg"
+                    style="border: 1px solid var(--border-hairline); background-color: var(--bg-subtle);"
+                    data-gallery
+                    data-project-name={project.name}
+                    data-images={JSON.stringify(images)}
+                    data-active-index="0"
+                  >
+                    <div class={`relative w-full ${aspectClass} overflow-hidden bg-[#0c0c0b] group/media`}>
+                      {images.map((img, idx) => (
+                        <img
+                          src={img.src}
+                          alt={img.alt}
+                          loading="lazy"
+                          decoding="async"
+                          data-gallery-slide={idx}
+                          class={`absolute inset-0 h-full w-full ${
+                            img.fit === 'contain' ? 'object-contain object-center' : 'object-cover object-top'
+                          } transition-all duration-300 cursor-zoom-in group-hover/media:scale-[1.02] ${
+                            idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                          }`}
+                        />
+                      ))}
+
+                      <button
+                        type="button"
+                        data-gallery-open
+                        aria-label={`Ampliar capturas de ${project.name}`}
+                        class="absolute top-2 right-2 z-20 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 font-mono-tech text-[10px] font-medium text-white backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/media:opacity-100 focus:opacity-100 transition-opacity cursor-pointer hover:bg-black/90"
+                      >
+                        <svg class="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        Ampliar
+                      </button>
+
+                      {images.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            data-gallery-prev
+                            aria-label="Captura anterior"
+                            class="absolute left-2 top-1/2 -translate-y-1/2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/media:opacity-100 focus:opacity-100 transition-all cursor-pointer hover:bg-black/90"
+                          >
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                            </svg>
+                          </button>
+                          <button
+                            type="button"
+                            data-gallery-next
+                            aria-label="Siguiente captura"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-sm opacity-90 sm:opacity-0 sm:group-hover/media:opacity-100 focus:opacity-100 transition-all cursor-pointer hover:bg-black/90"
+                          >
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                          </button>
+                        </>
+                      )}
+                    </div>
+
+                    <div
+                      class="flex items-center justify-between gap-2 px-2.5 py-1.5"
+                      style="border-top: 1px solid var(--border-hairline); background-color: var(--bg-subtle);"
+                    >
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        {images.length > 1 && (
+                          <span
+                            data-gallery-counter
+                            class="font-mono-tech text-[10px] font-medium shrink-0"
+                            style="color: var(--accent);"
+                          >
+                            01 / {pad2(images.length)}
+                          </span>
+                        )}
+                        <p
+                          data-gallery-caption
+                          class="text-[10px] truncate"
+                          style="color: var(--text-secondary);"
+                        >
+                          {images[0].caption}
+                        </p>
+                      </div>
+
+                      {images.length > 1 && (
+                        <div class="flex items-center gap-1 shrink-0" role="group" aria-label="Seleccionar captura">
+                          {images.map((_img, idx) => (
+                            <button
+                              type="button"
+                              data-gallery-dot={idx}
+                              aria-label={`Ver captura ${idx + 1} de ${images.length}`}
+                              class={`gallery-dot h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                                idx === 0 ? 'is-active' : ''
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <h4
-                  class="font-display text-2xl font-bold tracking-[-0.025em]"
+                  class="font-display mt-3 text-lg font-bold tracking-[-0.02em]"
                   style="color: var(--text-primary);"
                 >
                   {project.name}
                 </h4>
-                <p class="mt-1 text-sm font-medium" style="color: var(--text-secondary);">
+                <p class="mt-0.5 text-xs font-medium" style="color: var(--text-muted);">
                   {project.subtitle}
+                </p>
+
+                <p class="mt-3 text-sm leading-relaxed" style="color: var(--text-secondary);">
+                  {project.description}
                 </p>
               </div>
 
-              <!-- Description -->
-              <p class="mt-3.5 text-sm leading-relaxed" style="color: var(--text-secondary);">
-                {project.description}
-              </p>
-
-              <!-- Concrete Technical Highlights -->
-              {project.highlights.length > 0 && (
-                <ul
-                  class="mt-5 space-y-2 rounded-xl p-4"
-                  style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline);"
-                >
-                  {project.highlights.map((item) => (
-                    <li class="flex items-start gap-2.5 text-xs leading-relaxed" style="color: var(--text-secondary);">
-                      <span class="font-mono-tech mt-px shrink-0" style="color: var(--accent);" aria-hidden="true">—</span>
-                      <span>{item}</span>
-                    </li>
+              <div class="mt-5 pt-4 hairline-t flex flex-col gap-3.5">
+                <div class="flex flex-wrap gap-1.5">
+                  {project.tags.map((tag) => (
+                    <span
+                      class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
+                      style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
+                    >
+                      {tag.icon && <TechIcon name={tag.icon} class="h-3 w-3" />}
+                      <span>{tag.label}</span>
+                    </span>
                   ))}
-                </ul>
-              )}
-            </div>
+                </div>
 
-            <!-- Footer: Tech Stack + Links -->
-            <div class="mt-6 pt-5 hairline-t flex flex-col gap-4">
-              <div class="flex flex-wrap gap-1.5">
-                {project.tags.map((tag) => (
-                  <span
-                    class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium"
-                    style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
-                  >
-                    {tag.icon && <TechIcon name={tag.icon} class="h-3.5 w-3.5" />}
-                    <span>{tag.label}</span>
-                  </span>
-                ))}
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="font-mono-tech text-[11px] truncate" style="color: var(--text-muted);">
-                  {project.architecture}
-                </span>
-
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2">
                   {project.codeUrl ? (
                     <a
                       href={project.codeUrl}
@@ -181,7 +504,7 @@ const countFor = (key: 'all' | ProjectCategory) =>
                     </a>
                   ) : (
                     <span
-                      class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono-tech text-[11px] select-none"
+                      class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono-tech text-[11px] select-none"
                       style="border: 1px solid var(--border-hairline); color: var(--text-muted); background-color: var(--bg-canvas);"
                     >
                       <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -199,7 +522,7 @@ const countFor = (key: 'all' | ProjectCategory) =>
                       rel="noopener noreferrer"
                       class="proj-action-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
                     >
-                      Web
+                      Visitar web
                       <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
                       </svg>
@@ -207,108 +530,76 @@ const countFor = (key: 'all' | ProjectCategory) =>
                   )}
                 </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </div>
+  </div>
 
-    <!-- Tier 2: Archive & Earlier Projects (07 - 12) -->
-    <div id="archive-group" class="mt-14">
-      <div class="mb-5 flex items-center justify-between">
-        <h3 class="font-mono-tech text-[11px] uppercase tracking-[0.16em]" style="color: var(--text-muted);">
-          Archivo · Web, Móvil &amp; Comunidad
-        </h3>
-        <span class="hidden sm:block h-px flex-1 ml-4" style="background-color: var(--border-hairline);"></span>
+  <!-- Fullscreen Image Lightbox Modal -->
+  <div
+    id="project-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightbox-title"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/88 p-4 sm:p-8 backdrop-blur-md"
+  >
+    <div class="relative flex h-full w-full max-w-6xl flex-col justify-between gap-4">
+      <!-- Top bar -->
+      <div class="flex items-center justify-between gap-4 text-white">
+        <div class="flex items-center gap-3 min-w-0">
+          <h3 id="lightbox-title" class="font-display text-lg sm:text-xl font-bold truncate"></h3>
+          <span id="lightbox-counter" class="font-mono-tech text-xs text-white/60 shrink-0"></span>
+        </div>
+        <button
+          id="lightbox-close"
+          type="button"
+          aria-label="Cerrar visor"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6l-12 12" />
+          </svg>
+        </button>
       </div>
 
-      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {archiveProjects.map((project, i) => (
-          <article
-            data-project-card
-            data-group="archive"
-            data-categories={project.categories.join(',')}
-            class="surface-card surface-card-interactive reveal rounded-xl p-5 flex flex-col justify-between"
-            style={`transition-delay: ${(i % 3) * 0.05}s`}
-          >
-            <div>
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono-tech text-[11px]" style="color: var(--accent);">
-                  {project.index} · <span style="color: var(--text-muted);">{project.domain}</span>
-                </span>
-              </div>
+      <!-- Main uncropped stage -->
+      <div class="relative flex flex-1 items-center justify-center min-h-0">
+        <button
+          id="lightbox-prev"
+          type="button"
+          aria-label="Imagen anterior"
+          class="hidden absolute left-0 sm:left-2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white transition-colors hover:bg-black/90 cursor-pointer"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
 
-              <h4
-                class="font-display mt-3 text-lg font-bold tracking-[-0.02em]"
-                style="color: var(--text-primary);"
-              >
-                {project.name}
-              </h4>
-              <p class="mt-0.5 text-xs font-medium" style="color: var(--text-muted);">
-                {project.subtitle}
-              </p>
+        <img
+          id="lightbox-img"
+          src=""
+          alt=""
+          class="max-h-[72vh] max-w-full rounded-xl border border-white/15 object-contain shadow-2xl"
+        />
 
-              <p class="mt-3 text-sm leading-relaxed" style="color: var(--text-secondary);">
-                {project.description}
-              </p>
-            </div>
+        <button
+          id="lightbox-next"
+          type="button"
+          aria-label="Siguiente imagen"
+          class="hidden absolute right-0 sm:right-2 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/65 text-white transition-colors hover:bg-black/90 cursor-pointer"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
 
-            <div class="mt-5 pt-4 hairline-t flex flex-col gap-3.5">
-              <div class="flex flex-wrap gap-1.5">
-                {project.tags.map((tag) => (
-                  <span
-                    class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium"
-                    style="background-color: var(--bg-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);"
-                  >
-                    {tag.icon && <TechIcon name={tag.icon} class="h-3 w-3" />}
-                    <span>{tag.label}</span>
-                  </span>
-                ))}
-              </div>
-
-              <div class="flex items-center gap-2">
-                {project.codeUrl ? (
-                  <a
-                    href={project.codeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="proj-action-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-                  >
-                    Ver código
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
-                    </svg>
-                  </a>
-                ) : (
-                  <span
-                    class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-mono-tech text-[11px] select-none"
-                    style="border: 1px solid var(--border-hairline); color: var(--text-muted); background-color: var(--bg-canvas);"
-                  >
-                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <rect x="5" y="11" width="14" height="10" rx="2" />
-                      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                    </svg>
-                    Privado
-                  </span>
-                )}
-
-                {project.webUrl && (
-                  <a
-                    href={project.webUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="proj-action-secondary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
-                  >
-                    Visitar web
-                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10" />
-                    </svg>
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
+      <!-- Caption & Thumbnails -->
+      <div class="flex flex-col items-center gap-3">
+        <p id="lightbox-caption" class="text-center text-xs sm:text-sm text-white/80 max-w-2xl"></p>
+        <div id="lightbox-thumbs" class="flex flex-wrap items-center justify-center gap-2"></div>
       </div>
     </div>
   </div>
@@ -348,10 +639,28 @@ const countFor = (key: 'all' | ProjectCategory) =>
     border-color: var(--accent);
     color: var(--accent);
   }
+
+  .gallery-dot {
+    width: 0.5rem;
+    background-color: var(--border-strong);
+  }
+  .gallery-dot.is-active {
+    width: 1.25rem;
+    background-color: var(--accent);
+  }
 </style>
 
 <script>
+  interface GalleryImage {
+    src: string;
+    alt: string;
+    caption: string;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    const pad2 = (n: number) => String(n).padStart(2, '0');
+
+    // ── Category Filter ──
     const pills = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
     const cards = document.querySelectorAll<HTMLElement>('[data-project-card]');
     const featuredGroup = document.getElementById('featured-group');
@@ -387,6 +696,168 @@ const countFor = (key: 'all' | ProjectCategory) =>
         featuredGroup?.classList.toggle('hidden', visibleFeatured === 0);
         archiveGroup?.classList.toggle('hidden', visibleArchive === 0);
         if (countEl) countEl.textContent = String(visibleTotal);
+      });
+    });
+
+    // ── Lightbox state & helpers ──
+    const lightbox = document.getElementById('project-lightbox');
+    const lbTitle = document.getElementById('lightbox-title');
+    const lbCounter = document.getElementById('lightbox-counter');
+    const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lbCaption = document.getElementById('lightbox-caption');
+    const lbThumbs = document.getElementById('lightbox-thumbs');
+    const lbPrev = document.getElementById('lightbox-prev');
+    const lbNext = document.getElementById('lightbox-next');
+    const lbClose = document.getElementById('lightbox-close');
+
+    let lbImages: GalleryImage[] = [];
+    let lbIndex = 0;
+
+    const renderLightbox = () => {
+      const current = lbImages[lbIndex];
+      if (!current || !lbImg) return;
+      lbImg.src = current.src;
+      lbImg.alt = current.alt;
+      if (lbCaption) lbCaption.textContent = current.caption;
+      if (lbCounter) lbCounter.textContent = `${pad2(lbIndex + 1)} / ${pad2(lbImages.length)}`;
+
+      const multi = lbImages.length > 1;
+      lbPrev?.classList.toggle('hidden', !multi);
+      lbPrev?.classList.toggle('flex', multi);
+      lbNext?.classList.toggle('hidden', !multi);
+      lbNext?.classList.toggle('flex', multi);
+
+      if (lbThumbs) {
+        lbThumbs.innerHTML = '';
+        if (multi) {
+          lbImages.forEach((img, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `overflow-hidden rounded-md border-2 transition-all cursor-pointer ${
+              idx === lbIndex ? 'border-white opacity-100 scale-105' : 'border-transparent opacity-50 hover:opacity-85'
+            }`;
+            btn.setAttribute('aria-label', `Ver captura ${idx + 1}`);
+            const thumb = document.createElement('img');
+            thumb.src = img.src;
+            thumb.alt = img.alt;
+            thumb.className = 'h-11 w-20 object-cover object-top';
+            btn.appendChild(thumb);
+            btn.addEventListener('click', () => {
+              lbIndex = idx;
+              renderLightbox();
+            });
+            lbThumbs.appendChild(btn);
+          });
+        }
+      }
+    };
+
+    const openLightbox = (projectName: string, images: GalleryImage[], startIndex: number) => {
+      if (!lightbox || images.length === 0) return;
+      lbImages = images;
+      lbIndex = startIndex;
+      if (lbTitle) lbTitle.textContent = projectName;
+      renderLightbox();
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      lbClose?.focus();
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox) return;
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.style.overflow = '';
+    };
+
+    lbClose?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    lbPrev?.addEventListener('click', () => {
+      if (lbImages.length < 2) return;
+      lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+      renderLightbox();
+    });
+    lbNext?.addEventListener('click', () => {
+      if (lbImages.length < 2) return;
+      lbIndex = (lbIndex + 1) % lbImages.length;
+      renderLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox || lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft' && lbImages.length > 1) {
+        lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length;
+        renderLightbox();
+      } else if (e.key === 'ArrowRight' && lbImages.length > 1) {
+        lbIndex = (lbIndex + 1) % lbImages.length;
+        renderLightbox();
+      }
+    });
+
+    // ── Inline Card Galleries ──
+    document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gallery) => {
+      const projectName = gallery.dataset.projectName || '';
+      let images: GalleryImage[] = [];
+      try {
+        images = JSON.parse(gallery.dataset.images || '[]');
+      } catch {
+        images = [];
+      }
+      if (!images.length) return;
+
+      const slides = gallery.querySelectorAll<HTMLImageElement>('[data-gallery-slide]');
+      const dots = gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-dot]');
+      const captionEl = gallery.querySelector<HTMLElement>('[data-gallery-caption]');
+      const counterEl = gallery.querySelector<HTMLElement>('[data-gallery-counter]');
+      const prevBtn = gallery.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+      const nextBtn = gallery.querySelector<HTMLButtonElement>('[data-gallery-next]');
+      const openBtn = gallery.querySelector<HTMLButtonElement>('[data-gallery-open]');
+
+      let current = 0;
+
+      const showSlide = (nextIdx: number) => {
+        current = (nextIdx + images.length) % images.length;
+        gallery.dataset.activeIndex = String(current);
+
+        slides.forEach((slide, idx) => {
+          const active = idx === current;
+          slide.classList.toggle('opacity-100', active);
+          slide.classList.toggle('z-10', active);
+          slide.classList.toggle('opacity-0', !active);
+          slide.classList.toggle('z-0', !active);
+          slide.classList.toggle('pointer-events-none', !active);
+        });
+
+        dots.forEach((dot, idx) => {
+          const active = idx === current;
+          dot.classList.toggle('is-active', active);
+        });
+
+        if (captionEl) captionEl.textContent = images[current].caption;
+        if (counterEl) counterEl.textContent = `${pad2(current + 1)} / ${pad2(images.length)}`;
+      };
+
+      prevBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showSlide(current - 1);
+      });
+      nextBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        showSlide(current + 1);
+      });
+      dots.forEach((dot, idx) => {
+        dot.addEventListener('click', () => showSlide(idx));
+      });
+      openBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightbox(projectName, images, current);
+      });
+      slides.forEach((slide) => {
+        slide.addEventListener('click', () => openLightbox(projectName, images, current));
       });
     });
   });
