@@ -1,0 +1,78 @@
+---
+import devicon from '@iconify-json/devicon/icons.json';
+import vscodeIcons from '@iconify-json/vscode-icons/icons.json';
+import simpleIcons from '@iconify-json/simple-icons/icons.json';
+import type { TechIconKey } from '../data/portfolio';
+
+interface Props {
+  name: TechIconKey;
+  class?: string;
+}
+
+interface IconSource {
+  data: { width?: number; height?: number; icons: Record<string, { body: string; width?: number; height?: number }> };
+  key: string;
+  invertDark?: boolean;
+  adaptAstro?: boolean;
+  adaptPandas?: boolean;
+}
+
+const ICON_MAP: Record<TechIconKey, IconSource> = {
+  html5: { data: devicon, key: 'html5' },
+  css3: { data: devicon, key: 'css3' },
+  javascript: { data: devicon, key: 'javascript' },
+  typescript: { data: devicon, key: 'typescript' },
+  react: { data: devicon, key: 'react' },
+  reactnative: { data: devicon, key: 'reactnative' },
+  nextjs: { data: devicon, key: 'nextjs', invertDark: true },
+  astro: { data: devicon, key: 'astro', adaptAstro: true },
+  tailwindcss: { data: devicon, key: 'tailwindcss' },
+  vitejs: { data: devicon, key: 'vitejs' },
+  nodejs: { data: devicon, key: 'nodejs' },
+  python: { data: devicon, key: 'python' },
+  rust: { data: simpleIcons, key: 'rust' },
+  tauri: { data: devicon, key: 'tauri' },
+  sqlserver: { data: devicon, key: 'microsoftsqlserver' },
+  mongodb: { data: devicon, key: 'mongodb' },
+  supabase: { data: devicon, key: 'supabase' },
+  firebase: { data: devicon, key: 'firebase' },
+  pandas: { data: devicon, key: 'pandas', adaptPandas: true },
+  powerbi: { data: devicon, key: 'powerbi' },
+  excel: { data: vscodeIcons, key: 'file-type-excel' },
+  git: { data: devicon, key: 'git' },
+  playwright: { data: devicon, key: 'playwright' },
+};
+
+const { name, class: className = 'w-6 h-6' } = Astro.props;
+const source = ICON_MAP[name];
+const icon = source.data.icons[source.key];
+const width = icon?.width ?? source.data.width ?? 128;
+const height = icon?.height ?? source.data.height ?? 128;
+
+// Namespace SVG gradient/clip IDs per instance so hidden filtered cards never break duplicate IDs
+const uid = `${name}_${Math.random().toString(36).slice(2, 8)}`;
+let body = icon?.body ?? '';
+body = body
+  .replace(/\bid="([^"]+)"/g, (_m, id) => `id="${uid}_${id}"`)
+  .replace(/url\(#([^)]+)\)/g, (_m, id) => `url(#${uid}_${id})`)
+  .replace(/href="#([^"]+)"/g, (_m, id) => `href="#${uid}_${id}"`);
+
+if (source.adaptPandas) {
+  body = body.replaceAll('#130754', 'var(--logo-pandas-navy)');
+}
+if (source.adaptAstro) {
+  body = body
+    .replaceAll('#000014', 'var(--logo-astro-a)')
+    .replaceAll('#150426', 'var(--logo-astro-b)');
+}
+
+const invertClass = source.invertDark ? 'logo-invert-dark' : '';
+---
+
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  class={`${className} ${invertClass} shrink-0`}
+  aria-hidden="true"
+  focusable="false"
+  set:html={body}
+/>

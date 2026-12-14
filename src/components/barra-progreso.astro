@@ -1,105 +1,25 @@
-<!-- Barra de progreso -->
-<div id="progress-container" class="fixed top-0 left-0 w-full h-1 bg-white/20 z-[60] transition-opacity duration-300">
-  <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300 ease-out" style="width: 0%"></div>
+<!-- Minimal precision reading progress bar -->
+<div
+  aria-hidden="true"
+  class="fixed top-0 left-0 right-0 z-[70] h-[2px] bg-transparent pointer-events-none"
+>
+  <div
+    id="reading-progress"
+    class="h-full w-0 transition-[width] duration-75 ease-out"
+    style="background-color: var(--accent);"
+  ></div>
 </div>
 
-<style>
-  /* Barra de progreso degradada con glow */
-  #progress-bar {
-    background: linear-gradient(90deg, #6366f1 0%, #a78bfa 40%, #ec4899 80%, #f472b6 100%);
-    box-shadow:
-      0 0 8px  3px rgba(99, 102, 241, 0.6),
-      0 0 20px 6px rgba(167, 139, 250, 0.35);
-    transition: width 0.15s ease-out;
-    position: relative;
-  }
-  /* Shining tip */
-  #progress-bar::after {
-    content: '';
-    position: absolute;
-    right: -1px;
-    top: -1px;
-    width: 10px;
-    height: calc(100% + 2px);
-    background: white;
-    opacity: 0.6;
-    border-radius: 0 2px 2px 0;
-    filter: blur(2px);
-  }
-</style>
-
 <script>
-  // Sistema de progreso y detección de secciones
-  const progressBar = document.getElementById('progress-bar');
-  const sections = ['about', 'skills', 'experience', 'projects', 'contact'];
-  let currentSection = 'about';
-
-  function updateProgress() {
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = (scrollTop / scrollHeight) * 100;
-    
-    if (progressBar) {
-      progressBar.style.width = `${Math.min(scrollPercent, 100)}%`;
-    }
-  }
-
-  function updateActiveSection() {
-    const scrollPosition = window.scrollY + 100; // Offset para el navbar
-    
-    for (let i = sections.length - 1; i >= 0; i--) {
-      const section = document.getElementById(sections[i]);
-      if (section && scrollPosition >= section.offsetTop) {
-        if (currentSection !== sections[i]) {
-          currentSection = sections[i];
-          updateSectionIndicators();
-        }
-        break;
-      }
-    }
-  }
-
-  function updateSectionIndicators() {
-    // Actualizar enlaces del navbar
-    document.querySelectorAll('.nav-link').forEach(link => {
-      const section = link.getAttribute('data-section');
-      const indicator = link.querySelector('.section-indicator');
-      
-      if (!indicator) return;
-      
-      // Remover todas las clases
-      link.classList.remove('active-link');
-      indicator.classList.remove('completed', 'current');
-      
-      if (section === currentSection) {
-        // Sección actual
-        link.classList.add('active-link');
-        indicator.classList.add('current');
-      } else if (sections.indexOf(section || '') < sections.indexOf(currentSection)) {
-        // Sección completada
-        indicator.classList.add('completed');
-      }
-    });
-  }
-
-  // Efecto de scroll en navbar y progreso
-  window.addEventListener('scroll', () => {
-    const currentScrollY = window.scrollY;
-    
-    const navbar = document.querySelector('nav');
-    if (currentScrollY > 100) {
-      navbar?.classList.add('navbar-scrolled');
-    } else {
-      navbar?.classList.remove('navbar-scrolled');
-    }
-    
-    updateProgress();
-    updateActiveSection();
-  });
-
-  // Inicializar indicadores al cargar la página
-  document.addEventListener('DOMContentLoaded', () => {
-    updateProgress();
-    updateActiveSection();
-  });
+  const bar = document.getElementById('reading-progress');
+  const updateBar = () => {
+    if (!bar) return;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = total > 0 ? Math.min((scrollTop / total) * 100, 100) : 0;
+    bar.style.width = `${pct}%`;
+  };
+  window.addEventListener('scroll', updateBar, { passive: true });
+  window.addEventListener('resize', updateBar, { passive: true });
+  document.addEventListener('DOMContentLoaded', updateBar);
 </script>

@@ -1,111 +1,168 @@
 @import "tailwindcss";
 
-/* ── Variables de tema ── */
+/* ── Editorial Architectural Design Tokens ── */
 :root {
-  --color-primary:   #6366f1;
-  --color-secondary: #9333ea;
-  --color-accent:    #a78bfa;
-  --gradient-main:   linear-gradient(120deg, #6366f1 0%, #a78bfa 50%, #9333ea 100%);
+  --bg-canvas: #f5f3ee;
+  --bg-surface: #ffffff;
+  --bg-subtle: #ece9e1;
+  --bg-hover: #e5e1d7;
+
+  --text-primary: #141413;
+  --text-secondary: #52504a;
+  --text-muted: #78756e;
+
+  --border-hairline: rgba(20, 20, 19, 0.11);
+  --border-strong: rgba(20, 20, 19, 0.24);
+
+  --accent: #c84b31;
+  --accent-hover: #ad3d25;
+  --accent-soft: rgba(200, 75, 49, 0.1);
+  --accent-border: rgba(200, 75, 49, 0.28);
+
+  --status-ok: #1b7f4c;
+  --status-ok-soft: rgba(27, 127, 76, 0.11);
+
+  --nav-bg: rgba(245, 243, 238, 0.84);
+  --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px -16px rgba(20, 20, 19, 0.12);
+  --shadow-card-hover: 0 2px 6px rgba(20, 20, 19, 0.06), 0 18px 36px -18px rgba(20, 20, 19, 0.18);
+
+  /* Brand logo dark-mode contrast helpers */
+  --logo-pandas-navy: #130754;
+  --logo-astro-a: #000014;
+  --logo-astro-b: #150426;
+
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-/* ── Cursor personalizado ── */
-*, *::before, *::after {
-  cursor: none !important;
+html[data-theme='dark'] {
+  --bg-canvas: #111110;
+  --bg-surface: #181816;
+  --bg-subtle: #201f1d;
+  --bg-hover: #292825;
+
+  --text-primary: #f2f0ea;
+  --text-secondary: #a8a49c;
+  --text-muted: #7d7972;
+
+  --border-hairline: rgba(242, 240, 234, 0.1);
+  --border-strong: rgba(242, 240, 234, 0.24);
+
+  --accent: #e06246;
+  --accent-hover: #ea765c;
+  --accent-soft: rgba(224, 98, 70, 0.14);
+  --accent-border: rgba(224, 98, 70, 0.34);
+
+  --status-ok: #34c278;
+  --status-ok-soft: rgba(52, 194, 120, 0.13);
+
+  --nav-bg: rgba(17, 17, 16, 0.84);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -16px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.45), 0 20px 40px -18px rgba(0, 0, 0, 0.72);
+
+  --logo-pandas-navy: #e7e5df;
+  --logo-astro-a: #f2f0ea;
+  --logo-astro-b: #d6d3cb;
 }
 
-/* ── Animaciones al hacer scroll ── */
-.scroll-animate,
-.scroll-animate-left,
-.scroll-animate-right {
+/* ── Base Document Styling ── */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+/* ── Typography Utilities ── */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* ── Surfaces & Hairlines ── */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--border-hairline);
+}
+.hairline-b {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* ── Subtle Architectural Grid Pattern (very light, never loud) ── */
+.bg-arch-grid {
+  background-image:
+    linear-gradient(to right, var(--border-hairline) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ── Brand Logo Dark Mode Adaptation ── */
+html[data-theme='dark'] .logo-invert-dark {
+  filter: invert(1);
+}
+
+/* ── Focus Ring ── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Scroll Reveal (restrained, fast, editorial) ── */
+.reveal {
   opacity: 0;
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scroll-animate       { transform: translateY(28px); }
-.scroll-animate-left  { transform: translateX(-28px); }
-.scroll-animate-right { transform: translateX(28px); }
-
-.scroll-animate.in-view,
-.scroll-animate-left.in-view,
-.scroll-animate-right.in-view {
+.reveal.is-visible {
   opacity: 1;
   transform: none;
 }
 
-/* ── fade-up con stagger (usa --delay en style inline) ── */
-.fade-up {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.7s ease-out var(--delay, 0s),
-              transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) var(--delay, 0s);
-}
-.fade-up.in-view {
-  opacity: 1;
-  transform: none;
-}
-
-/* ── slide-in-blur para cards ── */
-.slide-in-blur {
-  opacity: 0;
-  transform: translateY(24px);
-  filter: blur(8px);
-  transition: opacity 0.6s ease-out var(--delay, 0s),
-              transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) var(--delay, 0s),
-              filter 0.6s ease-out var(--delay, 0s);
-}
-.slide-in-blur.in-view {
-  opacity: 1;
-  transform: none;
-  filter: blur(0);
-}
-
-/* ── glow-pulse para botones CTA ── */
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 10px 2px rgba(99, 102, 241, 0.4), 0 4px 15px rgba(147, 51, 234, 0.3); }
-  50%       { box-shadow: 0 0 22px 6px rgba(99, 102, 241, 0.7), 0 8px 30px rgba(147, 51, 234, 0.5); }
-}
-.glow-pulse {
-  animation: glow-pulse 2.4s ease-in-out infinite;
-}
-
-/* ── shimmer para botones ── */
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position:  200% center; }
-}
-.shimmer-btn {
-  background: linear-gradient(90deg,
-    #6366f1 0%, #a78bfa 30%, #ffffff55 50%, #a78bfa 70%, #6366f1 100%
-  );
-  background-size: 200% auto;
-  animation: shimmer 2.5s linear infinite;
-}
-
-/* ── magnetic-hover: levitación profunda para cards ── */
-.magnetic-hover {
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.magnetic-hover:hover {
-  transform: translateY(-10px) scale(1.02);
-  box-shadow: 0 24px 48px -8px rgba(99, 102, 241, 0.25),
-              0 12px 24px -4px rgba(0, 0, 0, 0.12);
-}
-
-/* ── Reducir movimiento si el usuario lo prefiere ── */
+/* ── Reduced Motion Support ── */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
-  .fade-up,
-  .slide-in-blur {
+  .reveal {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
